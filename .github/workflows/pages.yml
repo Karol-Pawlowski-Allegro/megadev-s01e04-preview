@@ -1,0 +1,27 @@
+name: Publish digest
+on: workflow_dispatch
+concurrency: github-pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Materialize HTML
+        env:
+          PREVIEW_HTML: ${{ secrets.PREVIEW_HTML }}
+        run: |
+          test -n "$PREVIEW_HTML"
+          mkdir public
+          printf '%s' "$PREVIEW_HTML" | base64 --decode > public/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+          retention-days: 1
+      - uses: actions/deploy-pages@v4
+        id: deploy
